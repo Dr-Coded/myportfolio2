@@ -397,3 +397,67 @@ if (form && email) {
     }
   });
 }
+
+const STORAGE_KEY = 'contactDataForm';
+
+const formData = {
+  name: '',
+  email: '',
+  message: '',
+};
+
+function saveFormData() {
+  const fullName = document.getElementById('name');
+  const email = document.getElementById('mail');
+  const message = document.getElementById('message');
+
+  if (!fullName || !email || !message) return;
+
+  formData.name = fullName.value;
+  formData.email = email.value;
+  formData.message = message.value;
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+}
+
+function populateFormData() {
+  const savedRaw = localStorage.getItem(STORAGE_KEY);
+  if (!savedRaw) return;
+
+  const fullName = document.getElementById('name');
+  const email = document.getElementById('mail');
+  const message = document.getElementById('message');
+
+  try {
+    const parsed = JSON.parse(savedRaw);
+
+    formData.name = typeof parsed.name === 'string' ? parsed.name : '';
+    formData.email = typeof parsed.email === 'string' ? parsed.email : '';
+    formData.message = typeof parsed.message === 'string' ? parsed.message : '';
+
+    if (fullName) fullName.value = formData.name;
+    if (email) email.value = formData.email;
+    if (message) message.value = formData.message;
+  } catch (error) {
+    // blank
+  }
+}
+
+function initStorateSync() {
+  populateFormData();
+
+  const fullName = document.getElementById('name');
+  const email = document.getElementById('mail');
+  const message = document.getElementById('message');
+
+  [fullName, email, message].filter(Boolean).forEach((field) => {
+    field.addEventListener('input', saveFormData);
+    field.addEventListener('change', saveFormData);
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initStorateSync);
+} else {
+  initStorateSync();
+}
